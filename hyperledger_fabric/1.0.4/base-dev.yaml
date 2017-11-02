@@ -49,7 +49,7 @@ services:
       - CORE_PEER_LOCALMSPID=Org1MSP
     volumes:
       - $GOPATH/src/github.com/hyperledger/fabric:/go/src/github.com/hyperledger/fabric
-      # e2e mode configuration
+      # solo mode configuration
       #- ./solo/crypto-config/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/msp:/etc/hyperledger/fabric/msp
       #- ./solo/crypto-config/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls:/etc/hyperledger/fabric/tls
       # kafka mode configuration
@@ -83,7 +83,7 @@ services:
       - $GOPATH/src/github.com/hyperledger/fabric:/opt/gopath/src/github.com/hyperledger/fabric
       #- /tmp/:/tmp/
       - ./scripts:/tmp/scripts
-      # e2e mode configuration
+      # solo mode configuration
       #- ./solo/channel-artifacts:/tmp/channel-artifacts
       #- ./solo/configtx.yaml:/etc/hyperledger/fabric/configtx.yaml
       #- ./solo/crypto-config.yaml:/etc/hyperledger/fabric/crypto-config.yaml
