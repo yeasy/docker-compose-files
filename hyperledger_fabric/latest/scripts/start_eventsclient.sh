@@ -11,6 +11,8 @@ fi
 
 echo_g "=== Testing eventsclient in a loop ==="
 
+set -x
+
 CORE_PEER_LOCALMSPID=${ORG1MSP} \
 CORE_PEER_MSPCONFIGPATH=${ORG1_ADMIN_MSP} \
 eventsclient \
