@@ -24,3 +24,7 @@ command -v "docker" >/dev/null 2>&1 && echo "Docker already installed" || instal
 command -v "docker-compose" >/dev/null 2>&1 && echo "Docker-Compose already installed" || install_docker_compose
 
 command -v "jq" >/dev/null 2>&1 && echo "jq already installed" || sudo apt-get install jq
+
+
+echo "Create default docker network for usage"
+docker network create hlf_net

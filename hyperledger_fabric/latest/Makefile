@@ -8,7 +8,6 @@ SHELL:=/bin/bash
 
 # mode of the network: solo, kafka, couchdb, event, dev
 HLF_MODE ?= solo
-HLF_VERSION ?= latest
 
 CODE_BUILD_WAIT=40 # time to wait to build peer/orderer from local code
 NETWORK_INIT_WAIT=2 # time to wait the fabric network finish initialization

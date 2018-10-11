@@ -227,7 +227,7 @@ channelGetInfo () {
 
 	peer channel getinfo -c ${channel} >&log.txt
 	rc=$?
-	cat log.txt
+	[ $rc -ne 0 ] && cat log.txt
 	if [ $rc -ne 0 ]; then
 		echo "=== Fail to get channel info of ${channel} with id of org${org}/peer${peer} === "
 	else
@@ -509,8 +509,6 @@ chaincodeQuery () {
 				 let rc=1
 				 echo_b "$VALUE != ${expected_result}, will retry"
 			 fi
-		 else
-				 cat log.txt
 		 fi
      if [ $rc -ne 0 ]; then
 				 cat log.txt

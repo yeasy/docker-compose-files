@@ -12,7 +12,7 @@ CC_INVOKE_ARGS=${CC_INVOKE_ARGS:-$CC_02_INVOKE_ARGS}
 CC_QUERY_ARGS=${CC_QUERY_ARGS:-$CC_02_QUERY_ARGS}
 
 #Query on chaincode on Peer0/Org1
-echo_g "=== Testing Chaincode invoke/query ==="
+echo_b "=== Testing Chaincode invoke/query ==="
 
 # Non-side-DB testing
 echo_b "Query chaincode ${CC_NAME} on peer org2/peer0..."
@@ -34,4 +34,4 @@ chaincodeInvoke ${APP_CHANNEL} 2 1 ${CC_NAME} ${CC_INVOKE_ARGS}
 echo_b "Query chaincode on org1/peer0 4peers..."
 chaincodeQuery ${APP_CHANNEL} 1 0 ${CC_NAME} ${CC_QUERY_ARGS} 80
 
-echo_g "=== Chaincode invoke/query completed ==="
+echo_g "=== Chaincode invoke/query done ==="

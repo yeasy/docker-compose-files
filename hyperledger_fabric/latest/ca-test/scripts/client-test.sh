@@ -111,8 +111,9 @@ GetCert() {
 }
 
 
-ORGS=( org1.example.com org2.example.com )
+ORGS=(org1.example.com org2.example.com )
 PEERS=( peer0 peer1 )
+ORDERERS=( orderer )
 USERS=( Admin User1 )
 
 # Generates peer orgs
@@ -133,6 +134,14 @@ do
 			RegisterUser ca.${org} ${user}@${org} ${org} ${user} ${user} "user" "hf.Registrar.Roles=client,hf.Registrar.Attributes=*,hf.Revoker=true,hf.GenCRL=true,admin=false:ecert,abac.init=true:ecert"
 			RegisterUser tlsca.${org} ${user}@${org} ${org} ${user} ${user} "user" "hf.Registrar.Roles=client,hf.Registrar.Attributes=*,hf.Revoker=true,hf.GenCRL=true,admin=false:ecert,abac.init=true:ecert"
 		fi
+	done
+
+	cd ../peers
+	# Register all peers at ca and tlsca
+	for peer in "${PEERS[@]}"
+	do
+			RegisterUser ca.${org} ${peer}@${org} ${org} ${peer} ${peer} "peer" "hf.Registrar.Roles=peer,hf.Registrar.Attributes=*,hf.Revoker=true,hf.GenCRL=true,admin=false:ecert,abac.init=true:ecert"
+			RegisterUser tlsca.${org} ${user}@${org} ${org} ${user} ${user} "user" "hf.Registrar.Roles=client,hf.Registrar.Attributes=*,hf.Revoker=true,hf.GenCRL=true,admin=false:ecert,abac.init=true:ecert"
 	done
 
 	exit 0

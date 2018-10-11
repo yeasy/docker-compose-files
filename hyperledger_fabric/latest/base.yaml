@@ -18,15 +18,17 @@ version: '2' # compose v3 still doesn't support `extends`, shame!
 
 services:
   ca-base:
-    image: yeasy/hyperledger-fabric-ca:latest
+    image: yeasy/hyperledger-fabric-ca:${FABRIC_IMG_TAG}
     restart: always
+    network_mode: ${NETWORK}
     environment:
       - FABRIC_CA_HOME=/etc/hyperledger/fabric-ca-server
       - FABRIC_CA_SERVER_TLS_ENABLED=true # change to false to disable TLS
 
   orderer-base:
-    image: yeasy/hyperledger-fabric-orderer:latest
+    image: yeasy/hyperledger-fabric-orderer:${FABRIC_IMG_TAG}
     restart: always
+    network_mode: ${NETWORK}
     # Default config can be found at https://github.com/hyperledger/fabric/blob/master/orderer/common/localconfig/config.go
     environment:
       - ORDERER_GENERAL_LOGLEVEL=DEBUG  # default: INFO
@@ -56,13 +58,14 @@ services:
     command: orderer start
 
   peer-base: # abstract base for fabric-peer, will be used in peer.yaml
-    image: yeasy/hyperledger-fabric-peer:latest
+    image: yeasy/hyperledger-fabric-peer:${FABRIC_IMG_TAG}
     restart: always
+    network_mode: ${NETWORK}
     environment:
       - CORE_PEER_ADDRESSAUTODETECT=false
       - CORE_LOGGING_LEVEL=DEBUG
       - CORE_LOGGING_FORMAT=%{color}[%{id:03x} %{time:01-02 15:04:05.00 MST}] [%{longpkg}] %{callpath} -> %{level:.4s}%{color:reset} %{message}
-      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=latest_default  # uncomment this to use specific network
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=${NETWORK}  # uncomment this to use specific network
       - CORE_PEER_GOSSIP_USELEADERELECTION=true
       - CORE_PEER_GOSSIP_ORGLEADER=false  # whether this node is the org leader, default to false
       - CORE_PEER_GOSSIP_EXTERNALENDPOINT=0.0.0.0:7051  # external addr for peers in other orgs
@@ -85,8 +88,9 @@ services:
     command: peer node start
 
   cli-base:
-    image: yeasy/hyperledger-fabric:latest
+    image: yeasy/hyperledger-fabric:${FABRIC_IMG_TAG}
     restart: always
+    network_mode: ${NETWORK}
     tty: true
     environment:
       - CORE_LOGGING_LEVEL=DEBUG
@@ -98,8 +102,9 @@ services:
 
 #deprecated
   event-listener-base:
-    image: yeasy/hyperledger-fabric:latest
+    image: yeasy/hyperledger-fabric:${FABRIC_IMG_TAG}
     restart: always
+    network_mode: ${NETWORK}
     tty: true
     environment:
       - CORE_PEER_ID=fabric-event-listener
@@ -110,8 +115,9 @@ services:
     command: bash -c 'while true; do sleep 20170504; done'
 
   zookeeper-base:
-    image: hyperledger/fabric-zookeeper:amd64-0.4.13
+    image: hyperledger/fabric-zookeeper:${EXT_IMG_TAG}
     restart: always
+    network_mode: ${NETWORK}
     tty: true
     expose:
       - '2181'
@@ -121,8 +127,9 @@ services:
   kafka-base:
     # official repo doesn't have 1.1.0-alpha tag, however, kafka changes version recently
     #image: yeasy/hyperledger-fabric-kafka:0.10.2.0
-    image: hyperledger/fabric-kafka:amd64-0.4.13
+    image: hyperledger/fabric-kafka:${EXT_IMG_TAG}
     restart: always
+    network_mode: ${NETWORK}
     tty: true
     environment:
       - KAFKA_MESSAGE_MAX_BYTES=1048576 # 1 * 1024 * 1024 B
@@ -133,8 +140,9 @@ services:
       - '9092'
 
   couchdb-base:
-    image: hyperledger/fabric-couchdb:amd64-0.4.13
+    image: hyperledger/fabric-couchdb:${EXT_IMG_TAG}
     restart: always
+    network_mode: ${NETWORK}
     tty: true
 
   explorer-base:
@@ -146,5 +154,11 @@ services:
   mysql-base: # mysql service
     image: mysql:8.0
     restart: always
+    network_mode: ${NETWORK}
     expose:
       - "3306"
+
+networks:
+  default:
+    external:
+      name: ${NETWORK}
