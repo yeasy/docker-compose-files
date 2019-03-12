@@ -1,6 +1,5 @@
 #! /bin/bash
 # Generating
-#  * crypto-config/*
 #  * channel-artifacts
 #    * orderer.genesis.block
 #    * channel.tx
