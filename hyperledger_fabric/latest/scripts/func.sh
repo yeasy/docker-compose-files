@@ -344,8 +344,9 @@ channelUpdate() {
 	sleep 2
 }
 
-# Package and Install chaincode on the peer node
-# chaincodeInstall org peer peer_url peer_tls cc_name version path
+# Install chaincode on the peer node
+# In v2.x it will package, install and approve
+# chaincodeInstall peer cc_name version path [lang]
 chaincodeInstall () {
 	if [ "$#" -ne 7 ]; then
 		echo_r "Wrong param number for chaincode install"
@@ -498,7 +499,7 @@ chaincodeApproveForMyOrg () {
 			--name ${name} \
 			--version ${version} \
 			--init-required \
-      --package-id ${package_id} \
+      		--package-id ${package_id} \
 			--sequence 1 \
 			--signature-policy "${policy}" \
 			--waitForEvent \
