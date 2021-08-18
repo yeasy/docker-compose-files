@@ -29,12 +29,6 @@ main() {
     --peerAddresses "${peerAddr}" \
     --tlsRootCertFiles "${CORE_PEER_TLS_ROOTCERT_FILE}"
 
-  peer chaincode list \
-    --connTimeout=30s \
-    --instantiated \
-    --peerAddresses "${peerAddr}" \
-    --tlsRootCertFiles "${CORE_PEER_TLS_ROOTCERT_FILE}"
-
   exit 0
 }
 
