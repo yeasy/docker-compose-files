@@ -4,22 +4,23 @@
 # https://github.com/yeasy/docker-compose-files
 
 #backend web application
-web:
-  image: yeasy/simple-web:latest
-  hostname: web
-  expose:
-  - "80"
+services:
+  web:
+    image: yeasy/simple-web:latest
+    hostname: web
+    expose:
+    - "80"
 
-#nginx to forward request
-nginx:
-  image: yeasy/nginx
-  hostname: nginx
-  links:
-    - web:web
-  ports:
-    - "80:80"
-  environment:
-    - BACKEND=web
-    - PORT=80
-    - USERNAME=user
-    - PASSWORD=pass
+  #nginx to forward request
+  nginx:
+    image: yeasy/nginx
+    hostname: nginx
+    links:
+      - web:web
+    ports:
+      - "80:80"
+    environment:
+      - BACKEND=web
+      - PORT=80
+      - USERNAME=user
+      - PASSWORD=pass

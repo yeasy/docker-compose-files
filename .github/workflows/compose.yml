@@ -1,0 +1,14 @@
+name: Validate Compose examples
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate standalone examples
+        run: |
+          for file in */docker-compose.y*ml nginx/*/docker-compose.y*ml; do
+            docker compose --env-file /dev/null -f "$file" config --quiet
+          done

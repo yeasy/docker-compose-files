@@ -8,10 +8,7 @@ If you're not familiar with Docker, can have a look at these books (in CN):
 
 # Install Docker&Docker Compose
 
-```bash
-$ curl -sSL https://get.docker.com/ | sh
-$ sudo pip install docker-compose
-```
+Install [Docker Desktop or the Docker Compose CLI plugin](https://docs.docker.com/compose/install/) and verify the installation with `docker compose version`.
 
 # Docker-compose Usage
 See [Docker Compose Documentation](https://docs.docker.com/compose/).
@@ -49,7 +46,7 @@ ELK example.
 ## [elk_netflow](elk_netflow)
 Elk cluster, with netflow support.
 ```sh
-docker-compose scale es=3
+docker compose up -d --scale es=3
 ```
 
 ## [haproxy_web](haproxy_web)
@@ -65,7 +62,7 @@ See [hyperledger_fabric](hyperledger_fabric) for more details.
 ## [kafka](kafka)
 Start a simple kafka service for testing.
 
-## [lnmp_wordpress](lnmp_wordress)
+## [lnmp_wordpress](lnmp_wordpress)
 Deploy nginx, mysql, php + wordpress.
 
 ## [mongo_cluster](mongo_cluster)
@@ -81,7 +78,7 @@ The mongo instance will store data into local /opt/data/mongo_home.
 
 The web UI will listen on local 8081 port.
 
-## [nginx_auth](nginx_auth)
+## [nginx_auth](nginx/nginx_auth)
 Use nginx as a proxy with authentication for backend application.
 
 ## [packetbeat_elk](packetbeat_elk)
@@ -103,7 +100,7 @@ docker registry mirror, with redis as the backend cache.
 ## [spark_cluster](spark_cluster)
 Spark cluster with master and worker nodes.
 ```sh
-docker-compose scale worker=2
+docker compose up -d --scale worker=2
 ```
 Try submitting a test pi application using the spark-submit command.
 ```sh
