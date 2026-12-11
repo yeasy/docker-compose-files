@@ -20,13 +20,13 @@ For example, from the repository root:
 
 ```sh
 cd haproxy_web
-docker compose up --build -d --wait
+docker compose up -d --wait
 curl http://127.0.0.1:8080/
 docker compose down
 ```
 
-HAProxy and NGINX authentication build the same pinned simple-web revision.
-The first build needs internet access.
+HAProxy and NGINX authentication use a pinned [simple-web image](https://hub.docker.com/r/yeasy/simple-web)
+for AMD64 and ARM64. The first run downloads the images.
 
 ## Other configurations
 

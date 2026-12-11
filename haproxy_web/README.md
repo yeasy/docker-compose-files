@@ -1,7 +1,7 @@
 # HAProxy with three visit counters
 
-Run `docker compose up --build -d --wait` in this directory. The first build
-downloads a pinned [simple-web](https://github.com/yeasy/simple-web) revision.
+Run `docker compose up -d --wait` in this directory. The first run downloads
+the [simple-web image](https://hub.docker.com/r/yeasy/simple-web) for your platform.
 Refresh <http://127.0.0.1:8080/> to see each backend's address and its own
 visit count. The request source is HAProxy. Probes use `/healthz` and leave
 the counters unchanged.

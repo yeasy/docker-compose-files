@@ -1,7 +1,7 @@
 # Historical reference only. Do not deploy this stack. See README.md.
 services:
   web:
-    image: yeasy/simple-web:latest
+    image: yeasy/simple-web:v1.1.0@sha256:720f275a1644d21da3e60992b57ff950da4883be2ce3c48521c4027e8b76a50d
     environment:
       SERVICE_80_NAME: http
       SERVICE_NAME: web

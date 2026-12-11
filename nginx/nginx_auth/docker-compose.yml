@@ -1,7 +1,7 @@
 # Local demo only. The backend is reachable through the authenticated proxy.
 services:
   web:
-    build: https://github.com/yeasy/simple-web.git#95eedd1035e2d7ee25461cc702b2823e14ae6480
+    image: yeasy/simple-web:v1.1.0@sha256:720f275a1644d21da3e60992b57ff950da4883be2ce3c48521c4027e8b76a50d
 
   nginx:
     image: nginx:1.30-alpine
