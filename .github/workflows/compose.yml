@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [haproxy_web, nginx/nginx_auth, nginx/nginx_grpc_2, mongo_cluster, mongo_webui, kafka, zookeeper]
+        example: [haproxy_web, nginx/nginx_auth, nginx/nginx_grpc_2, redis, mongo_cluster, mongo_webui, kafka, zookeeper]
     defaults:
       run:
         working-directory: ${{ matrix.example }}
@@ -52,7 +52,18 @@ jobs:
               test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/)" = 401
               curl -fsS -u user:pass http://127.0.0.1/healthz | grep -x ok ;;
             */nginx/nginx_grpc_2)
-              docker compose exec -T grpc_client grpc_client 2>&1 | grep -F 'Greeting from server: Hello client' ;;
+              docker compose exec -T grpc_client grpc_client 2>&1 | grep -F 'Greeting from server: Hello client'
+              docker compose cp ssl/server2.crt grpc_client:/go/src/hello/server1.crt
+              if output=$(docker compose exec -T grpc_client grpc_client 2>&1); then
+                echo 'The client accepted an untrusted proxy certificate'
+                exit 1
+              fi
+              grep -F 'x509: certificate signed by unknown authority' <<< "$output" ;;
+            */redis)
+              docker compose exec -T redis-cli redis-cli -h redis-server ping | grep -x PONG
+              docker compose exec -T redis-cli redis-cli -h redis-server CONFIG GET protected-mode | grep -x yes
+              docker compose ps -q | xargs docker inspect | jq -e '
+                all(.[]; .HostConfig.Privileged == false and (.HostConfig.PortBindings | length) == 0)' ;;
             */mongo_webui)
               curl --retry 12 --retry-all-errors --retry-delay 2 -fsSL -u user:pass http://127.0.0.1:8081/ | grep -i 'admin' ;;
             */kafka)

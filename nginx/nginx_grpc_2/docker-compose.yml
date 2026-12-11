@@ -1,22 +1,21 @@
-version: '3'
 services:
   nginx1:
     image: nginx:1.30.4
     container_name: nginx1
     volumes:
-      - ./nginx1.conf:/etc/nginx/nginx.conf
-      - ./ssl:/etc/nginx/ssl
+      - ./nginx1.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
     ports:
-      - 7050:7050
+      - 127.0.0.1:7050:7050
 
   nginx2:
     image: nginx:1.30.4
     container_name: nginx2
     volumes:
-      - ./nginx2.conf:/etc/nginx/nginx.conf
-      - ./ssl:/etc/nginx/ssl
+      - ./nginx2.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
     ports:
-      - 8050:7050
+      - 127.0.0.1:8050:7050
   grpc_server:
     build: ./grpc
     container_name: grpc_server

@@ -35,8 +35,7 @@ func loadTLSCredentials(caFile string) (credentials.TransportCredentials, error)
 
 	// Create the credentials and return it
 	config := &tls.Config{
-		RootCAs:      certPool,
-		InsecureSkipVerify: true,
+		RootCAs: certPool,
 	}
 
 	return credentials.NewTLS(config), nil
@@ -53,8 +52,6 @@ func main() {
 		log.Fatal("cannot load TLS credentials: ", err)
 	}
 	conn, err := grpc.Dial(address, grpc.WithTransportCredentials(tlsCredentials))
-	// non-tls
-	// conn, err := grpc.Dial(address, grpc.WithInsecure(), grpc.WithBlock())
 
 	if err != nil {
 		log.Fatalf("did not connect: %v", err)

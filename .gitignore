@@ -23,3 +23,6 @@ _book
 
 # Fabric runtime logs
 /hyperledger_fabric/*/*/logs/dev_*.log
+
+# Local Redis snapshots
+/redis/data/

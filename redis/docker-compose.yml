@@ -1,20 +1,27 @@
-version: '3'
 services:
-   redis-server:
-     image: redis:6.2
-     restart: "always"
-     container_name: redis-server
-     ports:
-       - "6379:6379"
-     volumes:
-       - ./redis.conf:/etc/redis/redis.conf
-       - ./data:/data
-     command: redis-server /etc/redis/redis.conf
-     privileged: true
+  redis-server:
+    image: redis:6.2
+    restart: always
+    container_name: redis-server
+    volumes:
+      - ./redis.conf:/etc/redis/redis.conf:ro
+      - ./data:/data
+    command: redis-server /etc/redis/redis.conf
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
 
-   redis-cli:
-     image: redis:6.2
-     restart: "always"
-     container_name: redis-cli
-     command: bash -c 'redis-cli -h redis-server -p 6379 ping; while true; do sleep 20220101; done'
-     privileged: true
+  redis-cli:
+    image: redis:6.2
+    restart: always
+    container_name: redis-cli
+    depends_on:
+      redis-server:
+        condition: service_healthy
+    command: sh -c 'redis-cli -h redis-server ping && exec sleep infinity'
+
+networks:
+  default:
+    internal: true

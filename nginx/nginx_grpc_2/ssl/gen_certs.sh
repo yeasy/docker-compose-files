@@ -1,9 +1,11 @@
-openssl req \
-	-x509 \
-	-nodes \
-	-days 3650 \
-	-newkey rsa:2048 \
-	-keyout /root/server2.key \
-	-out /root/server2.crt
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
 
-# Enter "*.net" (without quotes) as "Common Name"
+# These public demo keys must never be used outside this local example.
+for n in 1 2; do
+    openssl req -x509 -days 3650 -key "server$n.key" -out "server$n.crt" \
+        -subj "/CN=nginx$n" -addext "subjectAltName=DNS:nginx$n" \
+        -addext "basicConstraints=critical,CA:FALSE"
+done
+cp server1.crt ../grpc/hello/server1.crt

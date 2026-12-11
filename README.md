@@ -25,8 +25,8 @@ curl http://127.0.0.1:8080/
 docker compose down
 ```
 
-The two web proxies build the same pinned simple-web source. They do not pull
-the old Docker Hub `latest` image. The first build needs internet access.
+HAProxy and NGINX authentication build the same pinned simple-web revision.
+The first build needs internet access.
 
 ## Other configurations
 
@@ -34,8 +34,11 @@ These examples cover different software generations. Check their versions,
 port bindings and storage paths before starting them.
 
 - [Hyperledger Fabric](hyperledger_fabric/) includes [3.1.4](hyperledger_fabric/v3.1.4/) and historical versions going back to 0.6.0.
-- [NGINX](nginx/) covers HTTPS, mutual TLS and gRPC.
-- [Redis](redis/) includes a client that sends a PING to the server.
+- [NGINX](nginx/) covers HTTPS, mutual TLS and gRPC. The [two-proxy demo](nginx/nginx_grpc_2/)
+  verifies both TLS hops. Its keys are public test fixtures for local use only.
+- [Redis](redis/) runs on an internal network with no host ports. In the
+  `redis` directory, run `docker compose up -d --wait` and then
+  `docker compose exec redis-cli redis-cli -h redis-server ping` to see `PONG`.
 - [Registry mirror](registry_mirror/) uses Redis as a cache.
 - [Discuz](discuz_php_apache_mysql/) uses Apache and MySQL.
 - [WordPress](lnmp_wordpress/) uses NGINX, PHP and MySQL.
