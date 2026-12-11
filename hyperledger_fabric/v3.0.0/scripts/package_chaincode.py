@@ -52,9 +52,6 @@ def main():
     if args.kind in ("external", "ccaas") and not args.connection_address:
         raise SystemExit("--connection-address is required for external packages")
 
-    if args.kind == "golang" and (source_dir / "go.mod").exists():
-        run(["go", "mod", "vendor"], cwd=str(source_dir))
-
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(prefix="fabric-ccpkg-") as tmp_dir:
@@ -69,6 +66,8 @@ def main():
                 dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns("._*", ".DS_Store"),
             )
+            if (src_root / "go.mod").exists():
+                run(["go", "mod", "vendor"], cwd=str(src_root))
             metadata["path"] = args.path
 
         metadata_file = tmp_root / "metadata.json"

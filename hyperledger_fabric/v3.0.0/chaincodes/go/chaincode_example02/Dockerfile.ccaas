@@ -1,8 +1,10 @@
-FROM --platform=linux/arm64/v8 golang:1.23-alpine AS build
+FROM --platform=linux/arm64/v8 golang:1.26.12-alpine AS build
 
 WORKDIR /workspace
-COPY . .
-RUN go build -mod=vendor -o /usr/local/bin/chaincode_example02 .
+COPY go.mod go.sum ./
+RUN go mod download
+COPY *.go ./
+RUN go build -mod=readonly -o /usr/local/bin/chaincode_example02 .
 
 FROM --platform=linux/arm64/v8 alpine:3.20
 

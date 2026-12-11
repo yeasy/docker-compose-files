@@ -45,6 +45,12 @@ Fabric Release | Description
 
 ## Getting Started
 
+Building `chaincode_example02` locally requires Go 1.26 or newer. For Fabric
+2.x and `latest`, Compose builds the CLI and peer's Go builder from
+[`go-cli`](go-cli) using the selected Fabric version. Keep that directory
+alongside the version directory. Fabric 3.x builds the external service
+with its own Go image. The first build downloads the locked Go modules.
+
 ### TLDR
 
 ```bash

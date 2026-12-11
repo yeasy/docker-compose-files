@@ -81,7 +81,7 @@ services:
       - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
       - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
       - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
-      - CORE_CHAINCODE_BUILDER=hyperledger/fabric-ccenv:${TWO_DIGIT_VERSION}
+      - CORE_CHAINCODE_BUILDER=localhost/yeasy-fabric-cli:${FABRIC_IMG_TAG}-go1.26.12
       - CORE_CHAINCODE_GOLANG_RUNTIME=hyperledger/fabric-baseos:${TWO_DIGIT_VERSION}
       - CORE_CHAINCODE_JAVA_RUNTIME=hyperledger/fabric-javaenv:${TWO_DIGIT_VERSION}
       - CORE_CHAINCODE_NODE_RUNTIME=hyperledger/fabric-nodeenv:${TWO_DIGIT_VERSION}
@@ -97,7 +97,11 @@ services:
     command: peer node start
 
   cli-base:
-    image: yeasy/hyperledger-fabric:${FABRIC_IMG_TAG}
+    image: localhost/yeasy-fabric-cli:${FABRIC_IMG_TAG}-go1.26.12
+    build:
+      context: ../go-cli
+      args:
+        FABRIC_IMG_TAG: ${FABRIC_IMG_TAG}
     restart: always
     network_mode: ${NETWORK}
     tty: true

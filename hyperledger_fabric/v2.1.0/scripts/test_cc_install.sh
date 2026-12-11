@@ -10,6 +10,9 @@ fi
 ## Install chaincode on all peers
 CC_NAME=${CC_NAME:-$CC_02_NAME}
 CC_PATH=${CC_PATH:-$CC_02_PATH}
+if [ -f "${GOPATH}/src/${CC_PATH}/go.mod" ]; then
+  CC_PATH="${GOPATH}/src/${CC_PATH}"
+fi
 
 echo_b "=== Installing chaincode ${CC_NAME} on all 4 peers... ==="
 
