@@ -20,3 +20,6 @@ _book
 
 # agent workspace
 .agent/
+
+# Fabric runtime logs
+/hyperledger_fabric/*/*/logs/dev_*.log
