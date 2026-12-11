@@ -38,9 +38,13 @@ pull_image() {
 
 echo "Downloading images from DockerHub... need a while"
 
+fabric_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd) || exit 1
+ca_image=$(docker compose --env-file "$fabric_dir/.env" -f "$fabric_dir/base.yaml" config --images ca-base) || exit 1
+pull_image "$ca_image" true || exit 1
+
 # TODO: we may need some checking on pulling result?
 echo "=== Pulling yeasy/hyperledger-fabric-*:${FABRIC_IMG_TAG} images... ==="
-for IMG in base peer orderer ca; do
+for IMG in base peer orderer; do
 	pull_image "yeasy/hyperledger-fabric-${IMG}:$FABRIC_IMG_TAG" "true" &
 done
 
@@ -48,7 +52,7 @@ pull_image yeasy/hyperledger-fabric:$FABRIC_IMG_TAG "true"
 
 # pull_image yeasy/blockchain-explorer:0.1.0-preview  # TODO: wait for official images
 echo "=== Pulling fabric core images ${FABRIC_IMG_TAG} from fabric repo... ==="
-for IMG in peer orderer ca ccenv tools baseos javaenv nodeenv; do
+for IMG in peer orderer ccenv tools baseos javaenv nodeenv; do
 	pull_image hyperledger/fabric-${IMG}:$FABRIC_IMG_TAG & # e.g., v2.0.0
 done
 

@@ -2,7 +2,7 @@
 # Before running `make`, config this files
 # Define some global variables for usage. Will be included by func.sh.
 
-# For fabric images, including peer, orderer, ca
+# For Fabric peer, orderer, base and tools images. The CA image is set in base.yaml.
 FABRIC_IMG_TAG=2.3.0
 
 # Keep the same as in core.yaml, will tag ccenv with this value

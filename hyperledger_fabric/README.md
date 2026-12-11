@@ -51,6 +51,10 @@ Building `chaincode_example02` locally requires Go 1.26 or newer. For Fabric
 alongside the version directory. Fabric 3.x builds the external service
 with its own Go image. The first build downloads the locked Go modules.
 
+The optional Fabric 2.x CA services use the official Fabric CA image selected
+in `base.yaml` for each release. The `make download` command uses
+that same image. The default Raft setup uses pre-generated demo identities.
+
 ### TLDR
 
 ```bash

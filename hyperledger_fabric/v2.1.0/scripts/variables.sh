@@ -7,7 +7,7 @@
 # for the base images, including baseimage, couchdb, kafka, zookeeper
 BASE_IMG_TAG=0.4.18
 
-# For fabric images, including peer, orderer, ca
+# For Fabric peer, orderer, base and tools images. The CA image is set in base.yaml.
 FABRIC_IMG_TAG=2.1.0
 TWO_DIGIT_VERSION=2.1
 

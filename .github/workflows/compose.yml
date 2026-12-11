@@ -15,31 +15,40 @@ jobs:
             docker compose --env-file /dev/null -f "$file" config --quiet
           done
           CODEX_WORKSPACE="$PWD" CODEX_HOME_DIR="$RUNNER_TEMP" docker compose -f codex_docker/compose.yml config --quiet
-      - name: Check both Fabric 2.5 CA endpoints
-        working-directory: hyperledger_fabric/v2.5.0
+      - name: Check Fabric 2.x CA endpoints
+        working-directory: hyperledger_fabric
         shell: bash
         run: |
           export NETWORK="fabric-ca-smoke-$$"
-          containers=()
+          container=
           cleanup() {
-            for container in "${containers[@]}"; do
+            if [[ -n "$container" ]]; then
+              docker logs --tail 30 "$container" >&2 || true
               docker rm -f "$container" >/dev/null
-            done
+            fi
             docker network rm "$NETWORK" >/dev/null
           }
           docker network create "$NETWORK" >/dev/null
           trap cleanup EXIT
-          for org in 1 2; do
-            service="ca.org$org.example.com"
-            container=$(docker compose -p "$NETWORK" -f base-raft.yaml run -d --no-deps \
-              --publish 127.0.0.1::7054 "$service")
-            containers+=("$container")
-            address=$(docker port "$container" 7054/tcp)
-            port=${address##*:}
-            curl -fsS --noproxy '*' --retry 8 --retry-all-errors --retry-delay 1 --max-time 4 \
-              --resolve "$service:$port:127.0.0.1" \
-              --cacert "crypto-config/peerOrganizations/org$org.example.com/ca/$service-cert.pem" \
-              "https://$service:$port/cainfo" | jq -e --arg name "ca-org$org" '.success and .result.CAName == $name'
+          for release in v2.*; do
+            test -f "$release/base-raft.yaml"
+            for config in "$release"/base-{raft,kafka,solo}.yaml; do
+              [[ -f "$config" ]] || continue
+              for org in 1 2; do
+                service="ca.org$org.example.com"
+                container=$(docker compose --env-file "$release/.env" -p "$NETWORK" -f "$config" \
+                  run -d --no-deps --publish 127.0.0.1::7054 "$service")
+                address=$(docker port "$container" 7054/tcp)
+                port=${address##*:}
+                curl -fsS --noproxy '*' --retry 8 --retry-all-errors --retry-delay 1 --max-time 4 \
+                  --resolve "$service:$port:127.0.0.1" \
+                  --cacert "$release/crypto-config/peerOrganizations/org$org.example.com/ca/$service-cert.pem" \
+                  "https://$service:$port/cainfo" | jq -e --arg name "ca-org$org" '.success and .result.CAName == $name'
+                printf '%s %s ready\n' "$config" "$service"
+                docker rm -f "$container" >/dev/null
+                container=
+              done
+            done
           done
       - name: Test Fabric chaincode examples
         run: |

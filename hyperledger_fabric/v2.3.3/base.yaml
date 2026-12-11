@@ -18,7 +18,7 @@ version: '2' # compose v3 still doesn't support `extends`, shame!
 
 services:
   ca-base:
-    image: yeasy/hyperledger-fabric-ca:${FABRIC_IMG_TAG}
+    image: hyperledger/fabric-ca:1.5.24
     restart: always
     network_mode: ${NETWORK}
     environment:
