@@ -1,13 +1,4 @@
-# This compose file will boot a elk cluster.
-#   elasticsearch will listen on local 9200, and  use /opt/data/elasticsearch for storage.
-#   es node can scale out.
-#   logstash will liten on local udp 2055.
-#   kibana will liten on local 5601.
-#   After startup, import the visualization in the kibana-exports.json file.
-# https://github.com/yeasy/docker-compose-files
-
-
-# scale this with docker compose up -d --scale es=3
+# Historical reference only. Do not deploy this stack. See README.md.
 services:
   es:
     image: elasticsearch:1.7

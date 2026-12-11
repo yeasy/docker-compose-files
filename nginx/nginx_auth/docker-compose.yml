@@ -1,26 +1,23 @@
-# This compose file will boot a typical nginx-web topology
-#  nginx: can set user/password to access, and forward request to web.
-#  web: listen on private network
-# https://github.com/yeasy/docker-compose-files
-
-#backend web application
+# Local demo only. The backend is reachable through the authenticated proxy.
 services:
   web:
-    image: yeasy/simple-web:latest
-    hostname: web
-    expose:
-    - "80"
+    build: https://github.com/yeasy/simple-web.git#95eedd1035e2d7ee25461cc702b2823e14ae6480
 
-  #nginx to forward request
   nginx:
-    image: yeasy/nginx
-    hostname: nginx
-    links:
-      - web:web
+    image: nginx:1.30-alpine
+    depends_on:
+      web: {condition: service_healthy}
     ports:
-      - "80:80"
+      - "127.0.0.1:80:80"
+    volumes:
+      - ./default.conf:/etc/nginx/conf.d/default.conf:ro
     environment:
-      - BACKEND=web
-      - PORT=80
-      - USERNAME=user
-      - PASSWORD=pass
+      USERNAME: user
+      PASSWORD: pass
+    command:
+      - sh
+      - -ec
+      - |
+        hash=$$(printf '%s\n' "$$PASSWORD" | mkpasswd -m sha512 -P 0)
+        printf '%s:%s\n' "$$USERNAME" "$$hash" > /etc/nginx/.htpasswd
+        exec nginx -g 'daemon off;'

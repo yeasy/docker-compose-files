@@ -1,60 +1,50 @@
-# Kakfa
+# Apache Kafka with KRaft
 
-This project provides several useful Docker-Compose script to help quickly bootup a Kakfa network, and do simple testing with create topic, send&recv msg.
-
-Currently we support Kakfa 2.13.*.
+Run three Kafka 4.4.0 nodes using the [official Apache image](https://hub.docker.com/r/apache/kafka).
+Each node is both a broker and a controller. This local demo uses plaintext
+listeners and stores messages in the containers. Removing the containers
+discards the demo data.
 
 ## Start
 
-```bash
-$ make start
+From this directory, use Docker Compose v2 or newer with `--wait` support.
+
+```sh
+docker compose up -d --wait
+docker compose ps
 ```
 
-## Test
+Host clients can bootstrap with `127.0.0.1:9092,127.0.0.1:9093,127.0.0.1:9094`.
+Clients on the Compose network use `kafka0:9092,kafka1:9092,kafka2:9092`.
 
-Open a new shell to the cli container:
+## Send and receive a message
 
-```bash
-$ docker exec -it cli bash
+Create a topic with a replica on each node. The image includes the Kafka CLI,
+so you can run these commands from one terminal without installing Kafka.
+
+```sh
+docker compose exec -T kafka0 /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server kafka0:9092 --create --if-not-exists \
+  --topic demo --partitions 1 --replication-factor 3
+
+printf 'hello Kafka\n' | docker compose exec -T kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server kafka1:9092 --topic demo
+
+docker compose exec -T kafka2 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server kafka2:9092 --topic demo --from-beginning --max-messages 1 --timeout-ms 15000
 ```
 
-In the container shell, create a new topic and wait for new msg  (dir default to KAFKA_HOME=/opt/kafka/).
-
-```bash
-# pwd
-/opt/kafka
-
-# bash /tmp/topic_create.sh
-Create a topic test by connecting to zookeeper
-Created topic test
-bin/kafka-topics.sh --create --zookeeper zookeeper:2181 --replication-factor 1 --partitions 1 --topic test
-Created topic test.
-
-# bash /tmp/topic_list.sh
-List all topics at zookeeper
-bin/kafka-topics.sh --list --zookeeper zookeeper:2181
-test
-
-# export KAFKA_HOST=kafka1
-# bash /tmp/msg_recv.sh
-Recving msg to topic test by connecting to kafka1
-bin/kafka-console-consumer.sh --bootstrap-server kafka1:9092 --topic test --from-beginning
-```
-
-Now open a new shell to the cli container.
-
-```bash
-# export KAFKA_HOST=kafka2
-# bash /tmp/msg_send.sh
-Send msg to topic test by connecting to kafka2
-bin/kafka-console-producer.sh --broker-list kafka2:9092 --topic test
->msg_hello
-```
-
-Check the recving msg shell to get that msg.
+On a fresh cluster, the consumer prints `hello Kafka` and exits.
 
 ## Stop
 
-```bash
-$ docker-compose down
-```
+Use `docker compose stop` to keep the containers for later, or
+`docker compose down -v` to remove this demo and its anonymous volumes.
+
+## Earlier ZooKeeper example
+
+The [old configuration](legacy/) is retained for historical reference.
+The KRaft demo uses a separate Compose project and fresh storage. It does
+not migrate old data. If the earlier stack is running, its ports will
+conflict with this example. See the [Apache Kafka upgrade guide](https://kafka.apache.org/44/getting-started/upgrade/)
+before upgrading an existing cluster.

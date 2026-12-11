@@ -1,18 +1,16 @@
+.PHONY: download start stop restart kafka cli
 
 download:
-	docker pull yeasy/kafka:latest
+	docker compose pull
 
 start:
-	docker-compose up
+	docker compose up -d --wait
+
 stop:
-	docker-compose down
+	docker compose stop
 
-restart: stop start
+restart:
+	docker compose restart
 
-zookeeper:
-	docker exec -it zookeeper1 bash
-kafka:
-	docker exec -it kafka1 bash
-
-cli:
-	docker exec -it cli bash
+kafka cli:
+	docker compose exec -w /opt/kafka kafka1 bash

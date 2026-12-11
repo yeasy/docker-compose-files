@@ -1,30 +1,18 @@
-# This will start a haproxy and three web services. haproxy will act as a loadbalancer.
-# Authors: yeasy.github.com
-# Date: 2015-11-15
+x-backend: &backend
+  build: https://github.com/yeasy/simple-web.git#95eedd1035e2d7ee25461cc702b2823e14ae6480
 
-version: "3.9"
 services:
-    weba:
-        build: ./web
-        expose:
-            - 80
-    webb:
-        build: ./web
-        expose:
-            - 80
-    webc:
-        build: ./web
-        expose:
-            - 80
-    haproxy:
-        image: haproxy:2.7
-        volumes:
-            - ./haproxy:/haproxy-override
-            - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
-        links:
-            - weba
-            - webb
-            - webc
-        ports:
-            - "80:80"
-            - "70:70" # haproxy admin console, login with user:pass
+  weba: *backend
+  webb: *backend
+  webc: *backend
+  haproxy:
+    image: haproxy:3.2.28-alpine
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      weba: {condition: service_healthy}
+      webb: {condition: service_healthy}
+      webc: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:7070:70"

@@ -1,29 +1,40 @@
-# This compose file will start 2 containers: mongo and mongo-express. Run: sudo docker-compose up
-# mongo: a nosql db, store data in local /opt/data/mongo_home/
-# mongo-express: web UI for mongo listening on 8081. See https://github.com/yeasy/mongo-express
-
-
+# Local demo only. See README.md before using data from MongoDB 3.0.
 services:
   mongo:
-      image: mongo:3.0
-      hostname: mongo
-      expose:
-          - "27017"
-      volumes:
-          - /opt/data/mongo_home:/data/db
-      restart: always
-      mem_limit: 1024m
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: user
+      MONGO_INITDB_ROOT_PASSWORD: pass
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--host", "mongo", "--eval", "quit(db.adminCommand({ping: 1}).ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   mongoexpress:
-      image: yeasy/mongo-express
-      hostname: mongo-express
-      links:
-          - mongo:mongo
-      ports:
-          - "8081:8081"
-      restart: always
-      mem_limit: 128m
-      environment:
-          - WEB_USER='user'
-          - WEB_PASS='pass'
-      command: sh -c 'sleep 10 && tini -- node app'
+    # The Docker Official Image for mongo-express was deprecated in 2024.
+    build: https://github.com/mongo-express/mongo-express.git#9ff4b4c68b71d0d907715f6306c527b4d1720897
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://user:pass@mongo:27017/?authSource=admin
+      ME_CONFIG_BASICAUTH_ENABLED: "true"
+      ME_CONFIG_BASICAUTH_USERNAME: user
+      ME_CONFIG_BASICAUTH_PASSWORD: pass
+    command:
+      - /sbin/tini
+      - --
+      - sh
+      - -ec
+      - |
+        export ME_CONFIG_SITE_COOKIESECRET=$$(cat /proc/sys/kernel/random/uuid)
+        export ME_CONFIG_SITE_SESSIONSECRET=$$(cat /proc/sys/kernel/random/uuid)
+        exec yarn start
+
+volumes:
+  mongo_data:

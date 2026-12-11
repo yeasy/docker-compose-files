@@ -7,8 +7,49 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Validate standalone examples
         run: |
-          for file in */docker-compose.y*ml nginx/*/docker-compose.y*ml; do
+          for file in */docker-compose.y*ml nginx/*/docker-compose.y*ml */legacy/docker-compose.y*ml; do
             docker compose --env-file /dev/null -f "$file" config --quiet
           done
+          CODEX_WORKSPACE="$PWD" CODEX_HOME_DIR="$RUNNER_TEMP" docker compose -f codex_docker/compose.yml config --quiet
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [haproxy_web, nginx/nginx_auth, mongo_cluster, mongo_webui, kafka, zookeeper]
+    defaults:
+      run:
+        working-directory: ${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the demo and check its public interface
+        run: |
+          trap 'docker compose down -v' EXIT
+          if [[ "$PWD" == */mongo_cluster ]]; then
+            docker compose up -d
+            docker compose wait mongosetup
+            docker compose exec -T mongo1 mongosh --quiet 'mongodb://mongo1,mongo2,mongo3/?replicaSet=rs' \
+              --eval 'assert(rs.status().members.length === 3)'
+            exit
+          fi
+          docker compose up --build -d --wait --wait-timeout 180
+          case "$PWD" in
+            */haproxy_web)
+              curl --retry 6 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8080/ | grep -F 'to WebServer' ;;
+            */nginx/nginx_auth)
+              test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/)" = 401
+              curl -fsS -u user:pass http://127.0.0.1/healthz | grep -x ok ;;
+            */mongo_webui)
+              curl --retry 12 --retry-all-errors --retry-delay 2 -fsSL -u user:pass http://127.0.0.1:8081/ | grep -i 'admin' ;;
+            */kafka)
+              docker compose exec -T kafka0 /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka0:9092 \
+                --create --topic smoke --replication-factor 3 --partitions 1 ;;
+            */zookeeper) make test ;;
+          esac

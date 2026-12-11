@@ -1,68 +1,35 @@
-# The minimal zookeeper service
-# github.com/yeasy/docker-compose-files
+x-server: &server
+  image: zookeeper:3.9.7
+  healthcheck:
+    test: ["CMD-SHELL", "zkServer.sh status 2>/dev/null | grep -Eq 'Mode: (leader|follower)'"]
+    interval: 10s
+    timeout: 5s
+    retries: 6
+    start_period: 15s
 
-# * zk: zk node for zookeeper, 0, 1, 2
-# * zookeeper: zookeeper service, will default to connect to zookeeper
-# * cli: client to test zookeeper service
-
-version: '3'
+x-env: &env
+  ZOO_SERVERS: >-
+    server.1=zookeeper1:2888:3888;2181
+    server.2=zookeeper2:2888:3888;2181
+    server.3=zookeeper3:2888:3888;2181
+  ZOO_ADMINSERVER_ENABLED: "false"
 
 services:
   zookeeper1:
-    image: yeasy/zookeeper:3.5.6
-    container_name: zookeeper1
-    hostname: zookeeper1
-    ports:
-      - "2182:2181"  # zk connection port
+    <<: *server
     environment:
-      - ZK_ID=1 # when bootup, will read this and update the /tmp/zookeeper/myid file
-      - ZK_HOST1=zk_zookeeper1 # specify the host addrs of each zk
-      - ZK_HOST2=zk_zookeeper2
-      - ZK_HOST3=zk_zookeeper3
-    healthcheck:
-      disable: true
-    command: bash -c 'bash /tmp/start_zk.sh'
-
+      <<: *env
+      ZOO_MY_ID: "1"
+    ports: ["127.0.0.1:2182:2181"]
   zookeeper2:
-    image: yeasy/zookeeper:3.5.6
-    container_name: zookeeper2
-    hostname: zookeeper2
-    ports:
-      - "2183:2181"  # zk connection port
+    <<: *server
     environment:
-      - ZK_ID=2 # when bootup, will read this and update the /tmp/zookeeper/myid file
-      - ZK_HOST1=zk_zookeeper1 # specify the host addrs of each zk
-      - ZK_HOST2=zk_zookeeper2
-      - ZK_HOST3=zk_zookeeper3
-    healthcheck:
-      disable: true
-    command: bash -c 'bash /tmp/start_zk.sh'
-
+      <<: *env
+      ZOO_MY_ID: "2"
+    ports: ["127.0.0.1:2183:2181"]
   zookeeper3:
-    image: yeasy/zookeeper:3.5.6
-    container_name: zookeeper3
-    hostname: zookeeper3
-    ports:
-      - "2181:2181"  # zk connection port
+    <<: *server
     environment:
-      - ZK_ID=3 # when bootup, will read this and update the /tmp/zookeeper/myid file
-      - ZK_HOST1=zk_zookeeper1 # specify the host addrs of each zk
-      - ZK_HOST2=zk_zookeeper2
-      - ZK_HOST3=zk_zookeeper3
-    healthcheck:
-      disable: true
-    command: bash -c 'bash /tmp/start_zk.sh'
-
-  cli:  # used for testing zookeeper cmds, see /tmp/*.sh
-    image: yeasy/zookeeper:3.5.6
-    container_name: cli
-    hostname: cli
-    environment:
-      - ZK_HOST=zookeeper1 # zk host to connect to
-      - ZK_HOST1=zk_zookeeper1 # specify the host addrs of each zk
-      - ZK_HOST2=zk_zookeeper2
-      - ZK_HOST3=zk_zookeeper3
-    healthcheck:
-      disable: true
-    # bash /opt/zookeeper/bin/zkCli.sh -server ${ZK_HOST}:2181
-    command: bash -c 'while true; do sleep 20200116; done'
+      <<: *env
+      ZOO_MY_ID: "3"
+    ports: ["127.0.0.1:2181:2181"]

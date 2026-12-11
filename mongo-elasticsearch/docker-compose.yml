@@ -1,10 +1,4 @@
-# This will start 5 nodes:
-# mongo will server as the only member of the cluster
-# mongosetup will init mongo as the master node
-# elasticsearch will server as the index search db
-# kibana will server as the web ui of elasticsearch
-# mongo-connector will pipeline mongodb content to the elasticsearch
-
+# Historical reference only. Do not deploy this stack. See README.md.
 services:
   mongo:
     image: mongo:3.0
