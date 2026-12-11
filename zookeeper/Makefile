@@ -1,23 +1,23 @@
+.PHONY: download start stop restart zookeeper cli test
 
 download:
-	docker pull yeasy/zookeeper:latest
+	docker compose pull
 
 start:
-	# for swarm service mode
-	docker stack deploy --compose-file docker-compose.yaml zk
-	#docker-compose up
-stop:
-	# for swarm service mode
-	docker stack rm zk
-	#docker-compose down
+	docker compose up -d --wait --wait-timeout 120
 
-restart: stop start
+stop:
+	docker compose stop
+
+restart:
+	docker compose restart
+	docker compose up -d --wait --wait-timeout 120
 
 zookeeper:
-	docker exec -it zookeeper1 bash
+	docker compose exec zookeeper1 bash
 
 cli:
-	docker exec -it cli bash
+	docker compose exec zookeeper1 zkCli.sh -server zookeeper1:2181,zookeeper2:2181,zookeeper3:2181
 
 test:
-	docker exec -it cli bash -c 'bash /opt/zookeeper/bin/zkCli.sh -server zk_zookeeper1:2181'
+	docker compose exec -T zookeeper1 zkCli.sh -server zookeeper2:2181 ls / | grep -E '^\[.*zookeeper.*\]$$'

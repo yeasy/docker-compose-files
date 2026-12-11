@@ -1,10 +1,4 @@
-# This compose file will boot a typical scalable lb-backend  topology.
-# Registrator will listen on local docker socks to maintain all published containers. The information will be written to consulserver
-# consul-template will listen on consulserver and update local lb configuration.
-# http://yeasy.github.com
-
-
-#backend web application, scale this with docker compose up -d --scale web=3
+# Historical reference only. Do not deploy this stack. See README.md.
 services:
   web:
     image: yeasy/simple-web:latest

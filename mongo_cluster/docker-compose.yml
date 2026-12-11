@@ -1,25 +1,34 @@
-# This will boot 4 containers: 3 mongo as a cluster, and 1 to issue mongo commands to others
-#
-version: "2.2"
+name: mongo8-replica-demo
+
+x-member: &member
+  image: mongo:8.0
+  command: ["mongod", "--replSet", "rs", "--bind_ip_all"]
+  healthcheck:
+    test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping: 1}).ok ? 0 : 1)"]
+    interval: 5s
+    timeout: 5s
+    retries: 12
+
 services:
-  mongo3:
-    image: mongo:3.2
-    restart: always
-    entrypoint: [ "/usr/bin/mongod", "--replSet", "rs", "--rest", "--httpinterface" ]
-
-  mongo2:
-    image: mongo:3.2
-    restart: always
-    entrypoint: [ "/usr/bin/mongod", "--replSet", "rs", "--rest", "--httpinterface" ]
-
   mongo1:
-    image: mongo:3.0
-    restart: always
-    entrypoint: [ "/usr/bin/mongod", "--replSet", "rs", "--rest", "--httpinterface" ]
-
+    <<: *member
+    volumes: ["data1:/data/db"]
+  mongo2:
+    <<: *member
+    volumes: ["data2:/data/db"]
+  mongo3:
+    <<: *member
+    volumes: ["data3:/data/db"]
   mongosetup:
-    image: mongo:3.0
-    volumes:
-      - ./scripts:/scripts
-    restart: always
-    entrypoint: [ "bash", "/scripts/mongosetup.sh" ]
+    image: mongo:8.0
+    depends_on:
+      mongo1: {condition: service_healthy}
+      mongo2: {condition: service_healthy}
+      mongo3: {condition: service_healthy}
+    volumes: ["./scripts:/scripts:ro"]
+    command: ["mongosh", "--quiet", "mongodb://mongo1:27017/?directConnection=true", "/scripts/init.js"]
+
+volumes:
+  data1:
+  data2:
+  data3:
