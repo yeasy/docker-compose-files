@@ -35,9 +35,13 @@ pull_image() {
 
 echo "Downloading images from DockerHub... need a while"
 
+fabric_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd) || exit 1
+ca_image=$(docker compose --env-file "$fabric_dir/.env" -f "$fabric_dir/base.yaml" config --images ca-base) || exit 1
+pull_image "$ca_image" true || exit 1
+
 # TODO: we may need some checking on pulling result?
 echo "=== Pulling yeasy/hyperledger-fabric-*:${FABRIC_IMG_TAG} images... ==="
-for IMG in base peer orderer ca; do
+for IMG in base peer orderer; do
   pull_image "yeasy/hyperledger-fabric-${IMG}:$FABRIC_IMG_TAG" "true" &
 done
 

@@ -15,6 +15,32 @@ jobs:
             docker compose --env-file /dev/null -f "$file" config --quiet
           done
           CODEX_WORKSPACE="$PWD" CODEX_HOME_DIR="$RUNNER_TEMP" docker compose -f codex_docker/compose.yml config --quiet
+      - name: Check both Fabric 2.5 CA endpoints
+        working-directory: hyperledger_fabric/v2.5.0
+        shell: bash
+        run: |
+          export NETWORK="fabric-ca-smoke-$$"
+          containers=()
+          cleanup() {
+            for container in "${containers[@]}"; do
+              docker rm -f "$container" >/dev/null
+            done
+            docker network rm "$NETWORK" >/dev/null
+          }
+          docker network create "$NETWORK" >/dev/null
+          trap cleanup EXIT
+          for org in 1 2; do
+            service="ca.org$org.example.com"
+            container=$(docker compose -p "$NETWORK" -f base-raft.yaml run -d --no-deps \
+              --publish 127.0.0.1::7054 "$service")
+            containers+=("$container")
+            address=$(docker port "$container" 7054/tcp)
+            port=${address##*:}
+            curl -fsS --noproxy '*' --retry 8 --retry-all-errors --retry-delay 1 --max-time 4 \
+              --resolve "$service:$port:127.0.0.1" \
+              --cacert "crypto-config/peerOrganizations/org$org.example.com/ca/$service-cert.pem" \
+              "https://$service:$port/cainfo" | jq -e --arg name "ca-org$org" '.success and .result.CAName == $name'
+          done
       - name: Test Fabric chaincode examples
         run: |
           for manifest in hyperledger_fabric/*/{chaincodes,examples/chaincode}/go/chaincode_example02/go.mod; do

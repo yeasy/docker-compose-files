@@ -1,6 +1,6 @@
 services:
   nginx1:
-    image: nginx:1.30.4
+    image: nginx:1.30.9
     container_name: nginx1
     volumes:
       - ./nginx1.conf:/etc/nginx/nginx.conf:ro
@@ -9,7 +9,7 @@ services:
       - 127.0.0.1:7050:7050
 
   nginx2:
-    image: nginx:1.30.4
+    image: nginx:1.30.9
     container_name: nginx2
     volumes:
       - ./nginx2.conf:/etc/nginx/nginx.conf:ro
